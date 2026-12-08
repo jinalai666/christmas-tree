@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./vite.svg" />
+    <meta name="theme-color" content="#000300" />
+    <title>圣诞记忆树 · 3D 拍立得圣诞树</title>
+    <script type="module" crossorigin src="./assets/index-DbXqoZeG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dtn62Xmo.css">
+  
+  
+  <!--pwa-start-->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="application-name" content="圣诞记忆树" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="圣诞树" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./icons/favicon.png" />
+    <meta name="theme-color" content="#000300" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <style>
+      /* 通用：图片/嵌入内容不超出容器（桌面端无可见变化） */
+      img, video, iframe, embed, object { max-width: 100%; }
+      img, iframe, embed, object { height: auto; }
+
+      /* 菜单按钮：只在手机上出现 */
+      #m-nav-toggle { display: none; }
+
+      /* 触屏设备：按钮触控区域至少 44px */
+      @media (pointer: coarse) {
+        div[style*="right: 40px"] > button { min-height: 44px !important; min-width: 44px !important; }
+      }
+
+      /* 手机（竖屏窄屏 或 横屏矮屏）：
+         藏掉左下角统计，底部只留主按钮 + 菜单按钮，其余按钮收进菜单 */
+      @media (max-width: 620px), (pointer: coarse) and (max-height: 500px) {
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        body { min-width: 0; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        /* 手机浏览器地址栏会让 100vh 超出可视区，改用动态视口高度 */
+        #root > div { height: 100vh !important; height: 100dvh !important; }
+
+        div[style*="left: 40px"] { display: none !important; }
+
+        /* 顶部状态提示：字号 16px，避开刘海，长文字换行而不是撑出屏幕 */
+        div[style*="top: 20px"][style*="translateX(-50%)"] {
+          top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+          width: max-content !important;
+          max-width: calc(100% - 24px) !important;
+          box-sizing: border-box !important;
+          font-size: 16px !important;
+          letter-spacing: 1px !important;
+          line-height: 1.3 !important;
+          text-align: center !important;
+          overflow-wrap: anywhere !important;
+          padding: 6px 12px !important;
+        }
+
+        /* 调试摄像头预览：不超过屏幕宽度的一半 */
+        video[style*="position: fixed"], canvas[style*="position: fixed"] { max-width: 50vw !important; }
+
+        /* 底部按钮栏：左右留出安全区，右侧给菜单按钮留位置 */
+        div[style*="right: 40px"] {
+          left: calc(env(safe-area-inset-left, 0px) + 12px) !important;
+          right: calc(env(safe-area-inset-right, 0px) + 12px + 56px) !important;
+          bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+          gap: 8px !important;
+          flex-direction: column !important;
+          justify-content: flex-end !important;
+        }
+        div[style*="right: 40px"] > button {
+          box-sizing: border-box !important;
+          width: 100% !important;
+          min-height: 48px !important;
+          padding: 10px 12px !important;
+          font-size: 16px !important;
+          letter-spacing: 1px !important;
+          line-height: 1.2 !important;
+          white-space: normal !important;
+          border-radius: 8px !important;
+        }
+        /* 手势、调试按钮默认收起，打开菜单时显示在主按钮上方 */
+        div[style*="right: 40px"] > button:not(:last-child) { display: none !important; }
+        html.m-nav-open div[style*="right: 40px"] > button:not(:last-child) { display: block !important; }
+
+        #m-nav-toggle {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: fixed;
+          right: calc(env(safe-area-inset-right, 0px) + 12px);
+          bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+          z-index: 11;
+          box-sizing: border-box;
+          width: 48px;
+          height: 48px;
+          padding: 0;
+          margin: 0;
+          border-radius: 8px;
+          border: 1px solid rgba(255, 215, 0, 0.5);
+          background: rgba(0, 0, 0, 0.5);
+          color: #FFD700;
+          -webkit-backdrop-filter: blur(4px);
+          backdrop-filter: blur(4px);
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+        }
+        #m-nav-toggle svg { width: 22px; height: 22px; display: block; }
+        #m-nav-toggle .m-close { display: none; }
+        html.m-nav-open #m-nav-toggle .m-open { display: none; }
+        html.m-nav-open #m-nav-toggle .m-close { display: block; }
+        #m-nav-toggle:focus-visible { outline: 2px solid #FFD700; outline-offset: 2px; }
+      }
+    
+      /* 导入照片按钮在手机上常驻（其他按钮仍收进菜单） */
+      @media (max-width: 620px), (pointer: coarse) and (max-height: 500px) {
+        div[style*="right: 40px"] > button:first-child { display: block !important; }
+      }
+
+      /* 手机稳定性：禁止页面级滚动，避免地址栏收放触发 canvas 重建 */
+      @media (max-width: 620px), (pointer: coarse) {
+        html, body {
+          height: 100% !important;
+          overflow: hidden !important;
+          overscroll-behavior: none !important;
+          touch-action: none;
+        }
+        #root { height: 100% !important; overflow: hidden !important; }
+        #root > div { height: 100% !important; }
+        canvas { touch-action: none !important; display: block; }
+        div[style*="right: 40px"] > button {
+          -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+          background-color: rgba(0, 0, 0, 0.72) !important;
+        }
+      }
+    </style>
+    <!--pwa-end-->
+  </head>
+  <body>
+    <div id="root"></div>
+  
+  
+  <!--pwa-start-->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then(function () { console.log("[pwa] service worker registered"); })
+            .catch(function (e) { console.log("[pwa] sw failed: " + e.message); });
+        });
+      }
+    </script>
+    <!--pwa-end-->
+    <script>
+      /* 手机菜单：把“手势 / 调试”按钮收进菜单，主按钮常驻底部 */
+      (function () {
+        var mq = window.matchMedia("(max-width: 620px), (pointer: coarse) and (max-height: 500px)");
+        var root = document.documentElement;
+        var toggle = null;
+
+        function bar() { return document.querySelector('#root div[style*="right: 40px"]'); }
+
+        function setOpen(open) {
+          root.classList.toggle("m-nav-open", open);
+          if (toggle) {
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+          }
+        }
+
+        function mount() {
+          var b = bar();
+          if (!b || toggle) return !!toggle;
+          b.id = b.id || "m-nav-bar";
+          toggle = document.createElement("button");
+          toggle.id = "m-nav-toggle";
+          toggle.type = "button";
+          toggle.setAttribute("aria-controls", b.id);
+          toggle.innerHTML =
+            '<svg class="m-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
+            '<svg class="m-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+          toggle.addEventListener("click", function () { setOpen(!root.classList.contains("m-nav-open")); });
+          /* 选完菜单里的按钮后自动收起 */
+          b.addEventListener("click", function (e) {
+            var btn = e.target.closest && e.target.closest("button");
+            if (btn && btn !== b.lastElementChild && mq.matches) setOpen(false);
+          });
+          /* 放在 React 容器之外，避免干扰 React 渲染 */
+          document.body.appendChild(toggle);
+          setOpen(false);
+          return true;
+        }
+
+        /* 点击菜单外部或按 Esc 收起 */
+        document.addEventListener("pointerdown", function (e) {
+          if (!root.classList.contains("m-nav-open")) return;
+          var b = bar();
+          if ((b && b.contains(e.target)) || (toggle && toggle.contains(e.target))) return;
+          setOpen(false);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && root.classList.contains("m-nav-open")) { setOpen(false); if (toggle) toggle.focus(); }
+        });
+        /* 转屏到大屏布局时重置菜单状态 */
+        var onChange = function () { if (!mq.matches) setOpen(false); };
+        if (mq.addEventListener) mq.addEventListener("change", onChange); else mq.addListener(onChange);
+
+        if (!mount()) {
+          var obs = new MutationObserver(function () { if (mount()) obs.disconnect(); });
+          obs.observe(document.getElementById("root"), { childList: true, subtree: true });
+        }
+      })();
+    </script>
+  </body>
+</html>
